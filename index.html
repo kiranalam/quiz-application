@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Application</title>
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="quiz-container" id="quiz">
+    <h2 id="question">Question text</h2>
+    <div class="options" id="options"></div>
+    <div class="buttons">
+      <button id="prevBtn" disabled>Previous</button>
+      <button id="nextBtn" disabled>Next</button>
+    </div>
+  </div>
+
+  <script>
+  const quizData = [
+    {
+      question: "What is the capital of France?",
+      options: ["Berlin", "Madrid", "Paris", "Rome"],
+      correct: 2
+    },
+    {
+      question: "Which programming language runs in a web browser?",
+      options: ["Java", "C", "Python", "JavaScript"],
+      correct: 3
+    },
+    {
+      question: "What does CSS stand for?",
+      options: [
+        "Computer Style Sheets",
+        "Cascading Style Sheets",
+        "Colorful Style Sheets",
+        "Creative Style Sheets"
+      ],
+      correct: 1
+    },
+    {
+      question: "Which HTML tag is used to define an unordered list?",
+      options: ["<ol>", "<ul>", "<li>", "<list>"],
+      correct: 1
+    },
+    {
+      question: "Who is the founder of Microsoft?",
+      options: ["Steve Jobs", "Bill Gates", "Mark Zuckerberg", "Elon Musk"],
+      correct: 1
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let answers = Array(quizData.length).fill(null);
+
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const quizEl = document.getElementById("quiz");
+
+  function loadQuestion() {
+    const q = quizData[currentQuestion];
+    questionEl.textContent = q.question;
+    optionsEl.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "option";
+      input.value = index;
+
+      if (answers[currentQuestion] === index) {
+        input.checked = true;
+        nextBtn.disabled = false;
+      }
+
+      input.addEventListener("change", () => {
+        answers[currentQuestion] = index;
+        nextBtn.disabled = false;
+      });
+
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(option));
+      optionsEl.appendChild(label);
+    });
+
+    prevBtn.disabled = currentQuestion === 0;
+    nextBtn.textContent =
+      currentQuestion === quizData.length - 1 ? "Submit" : "Next";
+    nextBtn.disabled = answers[currentQuestion] === null;
+  }
+
+  // ✅ MODIFIED showScore with answer review
+  function showScore() {
+    score = answers.reduce(
+      (total, ans, i) => (ans === quizData[i].correct ? total + 1 : total),
+      0
+    );
+
+    let resultHTML = `
+      <div class="score-screen">
+        <h2>Quiz Completed!</h2>
+        <p>Your Score: ${score} / ${quizData.length}</p>
+        <h3>Review:</h3>
+        <ul style="text-align:left; list-style:none; padding:0;">
+    `;
+
+    quizData.forEach((q, i) => {
+      const userAnswer = answers[i];
+      const isCorrect = userAnswer === q.correct;
+      resultHTML += `
+        <li style="margin-bottom:15px; padding:10px; border-radius:8px; background:${isCorrect ? "#e6ffe6" : "#ffe6e6"};">
+          <strong>Q${i + 1}: ${q.question}</strong><br/>
+          <span>Your Answer: ${userAnswer !== null ? q.options[userAnswer] : "Not Answered"}</span><br/>
+          <span>Correct Answer: ${q.options[q.correct]}</span><br/>
+          <span style="font-weight:bold; color:${isCorrect ? "green" : "red"};">${isCorrect ? "✔ Correct" : "✘ Wrong"}</span>
+        </li>
+      `;
+    });
+
+    resultHTML += `
+        </ul>
+        <button class="restart-btn" onclick="restartQuiz()">Restart Quiz</button>
+      </div>
+    `;
+
+    quizEl.innerHTML = resultHTML;
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    answers = Array(quizData.length).fill(null);
+    quizEl.innerHTML = `
+      <h2 id="question">Question text</h2>
+      <div class="options" id="options"></div>
+      <div class="buttons">
+        <button id="prevBtn" disabled>Previous</button>
+        <button id="nextBtn" disabled>Next</button>
+      </div>
+    `;
+    document.getElementById("prevBtn").addEventListener("click", prevQuestion);
+    document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+    loadQuestion();
+  }
+
+  function nextQuestion() {
+    if (currentQuestion < quizData.length - 1) {
+      currentQuestion++;
+      loadQuestion();
+    } else {
+      showScore();
+    }
+  }
+
+  function prevQuestion() {
+    if (currentQuestion > 0) {
+      currentQuestion--;
+      loadQuestion();
+    }
+  }
+
+  prevBtn.addEventListener("click", prevQuestion);
+  nextBtn.addEventListener("click", nextQuestion);
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
